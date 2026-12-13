@@ -1,0 +1,4 @@
+#!/bin/bash
+set -e
+APP_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+open -a Terminal "$APP_ROOT/launcher/GAE_Launcher.command"

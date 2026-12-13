@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroCloud — App Engine Operations Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">☁</div>
+      <div><strong>AeroCloud</strong><span>App Engine</span></div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-section="overview"><span>▦</span> Overview</button>
+      <button class="nav-item" data-section="runtime"><span>◈</span> Runtime</button>
+      <button class="nav-item" data-section="api"><span>⌁</span> API Playground</button>
+      <button class="nav-item" data-section="monitor"><span>◉</span> Request Monitor</button>
+      <button class="nav-item" data-section="diagnostics"><span>✓</span> Diagnostics</button>
+      <button class="nav-item" data-section="settings"><span>⚙</span> Settings</button>
+      <button class="nav-item" data-section="logs"><span>≡</span> Application Logs</button>
+      <button class="nav-item" data-section="deployment"><span>↥</span> Deployment</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="region-chip"><span class="pulse"></span><span>Local App Engine active</span></div>
+      <div class="mini-meta">Standard environment<br><b id="sidebarRuntime">Python {{ metadata.runtime }}</b></div>
+      <div class="trademark">™ Developed by Aakash SK</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>Google Cloud</span><b>/</b><span>App Engine</span><b>/</b><strong>default</strong></div>
+      <div class="top-actions"><span id="clock">--:--:--</span><span class="connection"><i></i> Connected</span><button id="refreshBtn" class="icon-btn" title="Refresh environment">↻</button></div>
+    </header>
+
+    <section class="content">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">LIVE APP ENGINE WEB APPLICATION</div>
+          <h1>AeroCloud<br><span>Operations Center</span></h1>
+          <p>Manage and inspect a real App Engine application from one interactive workspace — runtime checks, APIs, request activity, diagnostics, logs and deployment readiness.</p>
+          <div class="hero-actions">
+            <button class="primary" id="heroCheckBtn">Run Full System Check</button>
+            <button class="secondary" id="heroRuntimeBtn">View Live Runtime</button>
+          </div>
+        </div>
+        <div class="hero-orb"><div class="orb-core">☁</div><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div></div>
+      </div>
+
+      <section id="overview" class="page-section active-section">
+        <div class="section-heading"><div><h2>Application overview</h2><p>Live information and actions from the running App Engine instance.</p></div><span class="live-pill"><i></i> LIVE</span></div>
+        <div class="metric-grid">
+          <div class="metric-card accent-blue"><span class="metric-label">SERVICE</span><strong id="serviceName">{{ metadata.service }}</strong><small>App Engine service</small></div>
+          <div class="metric-card accent-purple"><span class="metric-label">VERSION</span><strong id="versionName">{{ metadata.version }}</strong><small>Running version</small></div>
+          <div class="metric-card accent-green"><span class="metric-label">STATUS</span><strong id="healthValue">Healthy</strong><small id="healthTime">Checking live endpoint…</small></div>
+          <div class="metric-card accent-orange"><span class="metric-label">ENVIRONMENT</span><strong id="envValue">{{ metadata.environment }}</strong><small>Execution environment</small></div>
+        </div>
+        <div class="action-grid">
+          <button class="action-card" id="refreshEnvBtn"><b>↻</b><span>Refresh Environment</span><small>Reload live metadata and health</small></button>
+          <button class="action-card" id="systemCheckBtn"><b>✓</b><span>Run Full System Check</span><small>Validate the application stack</small></button>
+          <button class="action-card" id="testApiBtn"><b>⌁</b><span>Test API</span><small>Call the live health endpoint</small></button>
+          <button class="action-card" id="liveRuntimeBtn"><b>◈</b><span>View Live Runtime</span><small>Inspect the running Python process</small></button>
+        </div>
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-title"><div><span class="panel-kicker">RUNTIME IDENTITY</span><h3>Cloud instance</h3></div><span class="status-dot"></span></div>
+            <div class="info-list">
+              <div><span>Project ID</span><b id="projectId">{{ metadata.project_id }}</b></div>
+              <div><span>Service</span><b id="serviceId">{{ metadata.service }}</b></div>
+              <div><span>Version</span><b id="versionId">{{ metadata.version }}</b></div>
+              <div><span>Instance</span><b id="instanceId">{{ metadata.instance }}</b></div>
+              <div><span>Deployment ID</span><b id="deploymentId">{{ metadata.deployment_id }}</b></div>
+            </div>
+          </article>
+          <article class="panel gradient-panel">
+            <span class="panel-kicker">ARCHITECTURE</span><h3>Cloud-native request flow</h3>
+            <div class="flow"><span>Browser</span><i>→</i><span>App Engine</span><i>→</i><span>Flask</span><i>→</i><span>REST API</span></div>
+            <p>Every interactive action in AeroCloud calls the running Flask backend. The UI does not use fabricated cloud telemetry.</p>
+            <div class="architecture-note"><b>Local mode</b><span>Billing-free App Engine development environment</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="runtime" class="page-section">
+        <div class="section-heading"><div><h2>Runtime</h2><p>Inspect the actual Python process running inside the App Engine development environment.</p></div><button class="primary" id="runtimeRefreshBtn">Refresh Runtime</button></div>
+        <div class="runtime-grid">
+          <div class="panel runtime-main"><div class="panel-title"><div><span class="panel-kicker">RUNTIME STATUS</span><h3>Live process information</h3></div><span class="status-dot"></span></div><div class="runtime-cards" id="runtimeCards"></div></div>
+          <div class="panel"><span class="panel-kicker">PROCESS</span><h3>Execution details</h3><pre id="runtimeOutput">Loading…</pre><button class="secondary full-btn" id="envViewBtn">View Environment</button></div>
+        </div>
+      </section>
+
+      <section id="api" class="page-section">
+        <div class="section-heading"><div><h2>API Playground</h2><p>Execute real requests against AeroCloud's Flask backend.</p></div><span class="api-live">REAL ENDPOINTS</span></div>
+        <div class="api-grid">
+          <article class="panel api-card"><div class="endpoint"><span>GET</span> /api/health</div><p>Verify that the application is responding.</p><button class="primary" id="healthBtn">Execute</button><pre id="healthOutput">Ready.</pre></article>
+          <article class="panel api-card"><div class="endpoint"><span>GET</span> /api/metadata</div><p>Read live App Engine environment metadata.</p><button class="primary" id="metadataBtn">Execute</button><pre id="metadataOutput">Ready.</pre></article>
+          <article class="panel api-card"><div class="endpoint"><span>GET</span> /api/runtime</div><p>Inspect the real Python runtime and process.</p><button class="primary" id="runtimeApiBtn">Execute</button><pre id="runtimeApiOutput">Ready.</pre></article>
+          <article class="panel api-card"><div class="endpoint"><span>GET</span> /api/system-check</div><p>Run a complete backend diagnostics check.</p><button class="primary" id="systemApiBtn">Execute</button><pre id="systemApiOutput">Ready.</pre></article>
+          <article class="panel api-card full"><div class="endpoint"><span>POST</span> /api/echo</div><p>Send a message through the running backend and receive a processed response.</p><div class="input-row"><input id="echoInput" placeholder="Type a message to send to the application…"><button class="primary" id="echoBtn">Send Request</button></div><pre id="echoOutput">Ready.</pre></article>
+        </div>
+        <article class="panel request-flow"><span class="panel-kicker">REQUEST FLOW</span><div><span>Request</span><i>↓</i><span>Flask</span><i>↓</i><span>Endpoint</span><i>↓</i><span>JSON Response</span><i>↓</i><span>HTTP Status</span></div></article>
+      </section>
+
+      <section id="monitor" class="page-section">
+        <div class="section-heading"><div><h2>Live request monitor</h2><p>Actual API requests recorded by the running application process.</p></div><button class="primary" id="monitorRefreshBtn">Refresh</button></div>
+        <div class="metric-grid monitor-metrics"><div class="metric-card accent-blue"><span class="metric-label">API REQUESTS</span><strong id="requestCount">0</strong><small>Since process start</small></div><div class="metric-card accent-green"><span class="metric-label">SUCCESSFUL</span><strong id="successCount">0</strong><small>HTTP 2xx/3xx</small></div><div class="metric-card accent-orange"><span class="metric-label">FAILED</span><strong id="failedCount">0</strong><small>HTTP 4xx/5xx</small></div><div class="metric-card accent-purple"><span class="metric-label">AVERAGE</span><strong id="averageLatency">0 ms</strong><small>Observed API latency</small></div></div>
+        <article class="panel table-panel"><div class="panel-title"><div><span class="panel-kicker">RECENT ACTIVITY</span><h3>Request history</h3></div><span class="table-live">● LIVE</span></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Request</th><th>Status</th><th>Latency</th></tr></thead><tbody id="requestTable"><tr><td colspan="4">No API activity yet.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section id="diagnostics" class="page-section">
+        <div class="section-heading"><div><h2>System diagnostics</h2><p>Run real checks against the application stack.</p></div><button class="primary" id="diagnosticsBtn">Run Diagnostics</button></div>
+        <div class="diagnostic-layout"><article class="panel diagnostic-list" id="diagnosticList"><div class="empty-state">Press <b>Run Diagnostics</b> to check the application.</div></article><article class="panel diagnostic-summary"><span class="panel-kicker">CHECK RESULT</span><h3 id="diagnosticStatus">Not checked</h3><p id="diagnosticTime">Run a check to see the latest result.</p><div class="score-ring" id="scoreRing">—</div></article></div>
+      </section>
+
+      <section id="settings" class="page-section">
+        <div class="section-heading"><div><h2>Application settings</h2><p>Local runtime configuration used by AeroCloud.</p></div><span class="local-only">LOCAL CONFIG</span></div>
+        <article class="panel settings-panel"><div class="form-grid"><label>Application name<input id="settingName" value="{{ settings.application_name }}"></label><label>Service<input id="settingService" value="{{ settings.service }}"></label><label>Environment<input id="settingEnvironment" value="{{ settings.environment_label }}"></label><label>Refresh interval (seconds)<input id="settingRefresh" type="number" min="5" max="300" value="{{ settings.refresh_interval }}"></label></div><button class="primary" id="saveSettingsBtn">Save Configuration</button><span id="settingsMessage" class="save-message"></span></article></section>
+
+      <section id="logs" class="page-section">
+        <div class="section-heading"><div><h2>Application logs</h2><p>Real request and application events from this process.</p></div><div class="button-row"><button class="secondary" id="logsRefreshBtn">Refresh Logs</button><button class="danger" id="clearLogsBtn">Clear Local Logs</button></div></div>
+        <article class="panel logs-panel"><div id="logsContainer" class="logs-container"><div class="empty-state">Loading logs…</div></div></article>
+      </section>
+
+      <section id="deployment" class="page-section">
+        <div class="section-heading"><div><h2>Deployment center</h2><p>Understand exactly what is available locally and what requires cloud billing.</p></div></div>
+        <div class="deploy-status-grid"><article class="panel deploy-status active"><span class="panel-kicker">LOCAL APP ENGINE</span><h3>● Running</h3><ul><li>GAE Launcher active</li><li>Python 3.12</li><li>Port 8080</li><li>App Engine development server</li></ul><div class="button-row"><button class="primary" id="openAppBtn">Open Application</button><button class="secondary" id="openAdminBtn">Open Admin Console</button></div></article><article class="panel deploy-status cloud"><span class="panel-kicker">CLOUD DEPLOYMENT</span><h3>○ Not connected</h3><ul><li>Public deployment requires billing</li><li>No cloud resources are being created</li><li>Deployment command is ready</li></ul><code>gcloud app deploy app.yaml</code></article></div>
+        <article class="panel deployment-panel"><div class="deploy-step"><span>01</span><div><b>Launch locally with GAE Launcher</b><code>./launcher/GAE_Launcher.command</code></div></div><div class="deploy-step"><span>02</span><div><b>Open the application</b><code>http://localhost:8080</code></div></div><div class="deploy-step"><span>03</span><div><b>Optional cloud deployment when billing is available</b><code>gcloud app deploy app.yaml</code></div></div></article>
+      </section>
+
+      <footer class="footer">AeroCloud <span>™ Developed by Aakash SK</span> · App Engine Web Application Management & Operations Center</footer>
+    </section>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
